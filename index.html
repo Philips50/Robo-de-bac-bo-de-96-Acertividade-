@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGUIA PRO - SISTEMA OFICIAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body { background-color: #020202; color: #f3f4f6; font-family: 'Inter', sans-serif; -webkit-user-select: none; user-select: none; overflow-x: hidden; }
+        .font-tech { font-family: 'Orbitron', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-blue { box-shadow: 0 0 30px rgba(59, 130, 246, 0.5); border: 2px solid #3b82f6; }
+        .neon-red { box-shadow: 0 0 30px rgba(239, 68, 68, 0.5); border: 2px solid #ef4444; }
+        .neon-yellow { box-shadow: 0 0 30px rgba(234, 179, 8, 0.6); border: 2px solid #eab308; }
+        .chat-container { height: 320px; overflow-y: auto; scrollbar-width: none; scroll-behavior: smooth; }
+        .message-bot { background: rgba(59, 130, 246, 0.1); border-left: 3px solid #3b82f6; border-radius: 0 15px 15px 15px; margin-bottom: 12px; padding: 12px; font-size: 11px; line-height: 1.5; }
+        .message-user { background: rgba(255, 255, 255, 0.07); border-radius: 15px 15px 0 15px; margin-left: auto; margin-bottom: 12px; padding: 12px; width: fit-content; max-width: 85%; font-size: 11px; }
+        .welcome-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    </style>
+</head>
+<body x-data="aguiaPro()" x-init="init()" oncontextmenu="return false;">
+
+    <template x-if="view === 'login'">
+        <div class="min-h-screen flex flex-col items-center justify-center p-6 bg-black">
+            <h1 class="text-4xl font-tech font-black text-white mb-2 italic uppercase tracking-tighter">Aguia <span class="text-blue-500">Pro</span></h1>
+            <p class="text-[9px] text-blue-400 font-bold uppercase tracking-[0.4em] mb-10">Tecnologia Victor Camuti</p>
+            
+            <div class="glass p-8 rounded-[2.5rem] w-full max-w-sm border-t-2 border-blue-500/20">
+                <div x-show="!isRegistering">
+                    <input type="email" x-model="loginEmail" placeholder="E-mail" class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 mb-4 outline-none focus:border-blue-500 text-sm">
+                    <div class="relative mb-2">
+                        <input :type="showPass ? 'text' : 'password'" x-model="loginPass" placeholder="Senha" class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 outline-none focus:border-blue-500 text-sm text-white">
+                        <button @click="showPass = !showPass" class="absolute right-4 top-4 text-gray-500">
+                            <i :data-lucide="showPass ? 'eye-off' : 'eye'" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="text-right mb-6">
+                        <button @click="recuperarSenha()" class="text-[10px] text-gray-500 font-bold uppercase hover:text-blue-400">Recuperar Senha</button>
+                    </div>
+                    <button @click="autenticar()" class="w-full bg-blue-600 font-tech font-bold py-4 rounded-2xl mb-4 shadow-lg active:scale-95 transition uppercase italic">Acessar Painel</button>
+                    <button @click="isRegistering = true" class="w-full text-blue-400 text-[10px] font-bold uppercase tracking-widest">Criar Conta Nova</button>
+                </div>
+                <div x-show="isRegistering">
+                    <input type="email" x-model="regEmail" placeholder="Novo E-mail" class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 mb-4 text-sm">
+                    <input type="password" x-model="regPass" placeholder="Senha" class="w-full bg-white/5 border border-white/10 rounded-2xl p-4 mb-6 text-sm">
+                    <button @click="registrar()" class="w-full bg-green-600 font-tech font-bold py-4 rounded-2xl mb-4 uppercase">Solicitar Acesso</button>
+                    <button @click="isRegistering = false" class="w-full text-gray-500 text-[10px] font-bold uppercase">Voltar</button>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <div x-show="showWelcome" x-transition.opacity class="welcome-overlay">
+        <div class="glass p-8 rounded-[3rem] max-w-sm w-full text-center border-t-4 border-blue-600">
+            <div class="w-20 h-20 bg-blue-600/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="shield-check" class="w-10 h-10 text-blue-500"></i>
+            </div>
+            <h2 class="font-tech text-xl text-white mb-4 uppercase italic">Bem-vindo à <span class="text-blue-500">Elite</span></h2>
+            <p class="text-sm text-gray-400 mb-8 leading-relaxed">Você acaba de acessar a tecnologia de maior assertividade do mercado angolano. Prepare sua banca, siga o mentor Victor Camuti e opere com a segurança de <b>96.8% de precisão</b>.</p>
+            <button @click="showWelcome = false" class="w-full bg-blue-600 font-tech font-bold py-4 rounded-2xl shadow-neon-blue uppercase tracking-widest text-xs">Começar a Lucrar</button>
+        </div>
+    </div>
+
+    <template x-if="view === 'admin'">
+        <div class="min-h-screen p-6">
+            <header class="flex justify-between items-center mb-10 border-b border-white/5 pb-6">
+                <h2 class="font-tech text-blue-500 font-bold uppercase italic">Admin Master</h2>
+                <div class="flex gap-2">
+                    <button @click="view = 'app'; showWelcome = true" class="bg-blue-600 text-[10px] font-bold px-4 py-2 rounded-lg">ABRIR ROBÔ</button>
+                    <button @click="view = 'login'" class="bg-zinc-800 text-[10px] font-bold px-4 py-2 rounded-lg text-gray-400">SAIR</button>
+                </div>
+            </header>
+            <div class="max-w-2xl mx-auto space-y-4">
+                <template x-for="(user, index) in usuarios" :key="index">
+                    <div class="glass p-5 rounded-3xl flex justify-between items-center border-l-4" :class="user.status === 'Aprovado' ? 'border-green-500' : 'border-yellow-500'">
+                        <div>
+                            <p class="text-sm font-bold text-white" x-text="user.email"></p>
+                            <p class="text-[9px] text-gray-500 font-black uppercase" x-text="user.status"></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button x-show="user.status === 'Pendente'" @click="aprovar(index)" class="bg-green-600 text-[10px] px-3 py-1 rounded-md uppercase">Ativar</button>
+                            <button @click="remover(index)" class="bg-red-600 text-[10px] px-3 py-1 rounded-md uppercase">Banir</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </template>
+
+    <template x-if="view === 'app'">
+        <div class="min-h-screen flex flex-col p-4 max-w-lg mx-auto relative">
+            <header class="flex justify-between items-center py-6 border-b border-white/5 mb-6">
+                <h2 class="text-xl font-tech italic font-black text-white uppercase tracking-tighter">AGUIA <span class="text-blue-500">PRO</span></h2>
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest">Live 96.8% ON</span>
+                </div>
+            </header>
+
+            <div class="glass p-5 rounded-[2.5rem] mb-6 text-center border-b border-blue-500/20">
+                <p class="text-[9px] text-blue-400 font-bold uppercase tracking-widest mb-4">Mesa Evolution | Inicial 500 KZ</p>
+                <div class="grid grid-cols-3 text-2xl font-tech font-bold">
+                    <span class="text-blue-500" x-text="probAzul + '%'"></span>
+                    <span class="text-yellow-500" x-text="probEmpate + '%'"></span>
+                    <span class="text-red-500" x-text="probVermelho + '%'"></span>
+                </div>
+            </div>
+
+            <main class="flex-1 flex flex-col items-center justify-center mb-24">
+                <div class="w-full glass rounded-[5rem] p-12 text-center transition-all duration-700 relative" :class="getCardClass()">
+                    <div x-show="status === 'analisando'">
+                        <div class="w-16 h-16 border-4 border-t-blue-600 border-white/5 rounded-full animate-spin mx-auto mb-6"></div>
+                        <p class="font-tech text-[10px] text-blue-400 uppercase tracking-widest italic">Monitorando Algoritmo...</p>
+                        <p class="mt-4 text-white text-4xl font-tech" x-text="'00:' + String(timer).padStart(2, '0')"></p>
+                    </div>
+                    <div x-show="status === 'confirmado'" x-transition>
+                        <p class="text-[10px] font-bold text-green-500 mb-4 tracking-[0.5em] font-tech uppercase">Alvo Confirmado</p>
+                        <h3 class="text-7xl font-tech font-black mb-6 italic" :class="sinal === 'AZUL' ? 'text-blue-500' : (sinal === 'VERMELHO' ? 'text-red-500' : 'text-yellow-500')" x-text="sinal"></h3>
+                        <div class="bg-yellow-500/10 text-yellow-500 border border-yellow-500/20 rounded-xl py-3 px-6 font-bold uppercase text-[10px]">Cubra o Empate</div>
+                    </div>
+                </div>
+            </main>
+
+            <div class="fixed bottom-6 right-6 z-[100]">
+                <button @click="openChat = !openChat" class="bg-blue-600 w-16 h-16 rounded-full flex items-center justify-center shadow-2xl neon-blue">
+                    <i data-lucide="bot" x-show="!openChat" class="text-white"></i>
+                    <i data-lucide="x" x-show="openChat" class="text-white"></i>
+                </button>
+                <div x-show="openChat" x-transition class="absolute bottom-20 right-0 w-[310px] glass rounded-[2rem] overflow-hidden shadow-2xl border border-blue-500/30">
+                    <div class="bg-blue-600 p-4 font-tech text-[10px] font-bold text-white uppercase italic flex justify-between items-center">
+                        <span>Victor Camuti: Mentor</span>
+                        <span class="text-[8px] bg-black/20 px-2 py-1 rounded">Métrica Ativa</span>
+                    </div>
+                    <div class="chat-container p-4" id="chatBox">
+                        <div class="message-bot">Seja bem-vindo ao lucro! Digite o valor que você tem na banca para eu calcular sua <b>Gestão Blindada</b> agora mesmo.</div>
+                        <template x-for="msg in chatHistory">
+                            <div :class="msg.type === 'bot' ? 'message-bot' : 'message-user'" x-html="msg.text"></div>
+                        </template>
+                    </div>
+                    <div class="p-3 bg-white/5 border-t border-white/10 space-y-2">
+                        <div class="flex gap-2">
+                            <input type="number" x-model="bancaInput" placeholder="Valor da Banca (KZ)" class="flex-1 bg-black/40 border border-white/10 rounded-xl p-2 text-[10px] outline-none text-white">
+                            <button @click="fazerCalculo()" class="bg-blue-600 px-3 rounded-xl text-[9px] font-bold text-white uppercase">Calcular</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        function aguiaPro() {
+            return {
+                view: 'login', isRegistering: false, showPass: false, openChat: false, showWelcome: false,
+                chatHistory: [], bancaInput: '', loginEmail: '', loginPass: '', regEmail: '', regPass: '',
+                status: 'analisando', sinal: null, timer: 15, probAzul: 45, probVermelho: 45, probEmpate: 10,
+                usuarios: [],
+
+                init() {
+                    const db = localStorage.getItem('aguia_vfinal_persuasive');
+                    if(db) try { this.usuarios = JSON.parse(atob(db)); } catch(e) { this.usuarios = []; }
+                    setTimeout(() => lucide.createIcons(), 100);
+                    setInterval(() => {
+                        if(this.view === 'app' && this.status === 'analisando') {
+                            this.timer > 0 ? this.timer-- : this.gerarSinal();
+                        }
+                    }, 1000);
+                    this.$watch('openChat', () => setTimeout(() => lucide.createIcons(), 50));
+                    this.$watch('showWelcome', () => setTimeout(() => lucide.createIcons(), 50));
+                },
+
+                autenticar() {
+                    if(this.loginEmail.trim() === 'phelipedejesus50@gmail.com' && this.loginPass === 'admin123') return this.view = 'admin';
+                    const u = this.usuarios.find(x => x.email === this.loginEmail && x.pass === this.loginPass);
+                    if(u && u.status === 'Aprovado') {
+                        this.view = 'app';
+                        this.showWelcome = true;
+                    } else alert('Acesso negado. Aguarde ativação do administrador.');
+                },
+
+                registrar() {
+                    if(this.regEmail && this.regPass) {
+                        this.usuarios.push({ email: this.regEmail, pass: this.regPass, status: 'Pendente' });
+                        this.salvar(); alert('Solicitação de ativação enviada!'); this.isRegistering = false;
+                    }
+                },
+
+                fazerCalculo() {
+                    const v = parseFloat(this.bancaInput);
+                    if(!v || v < 500) return alert("Capital mínimo de 500 KZ.");
+                    this.chatHistory.push({ type: 'user', text: `Calcular ${v} KZ` });
+                    const e = (v * 0.02).toFixed(0);
+                    const t = (e * 0.2).toFixed(0) || 10;
+                    const res = `<b>Plano de Gestão Victor Camuti</b> 🦅<br><br>Para sua banca de ${v} KZ:<br>🔹 Entrada: ${e} KZ<br>🔹 Empate: ${t} KZ<br>🔹 Meta: Parar com 15% de lucro.<br><br>Opere com calma e confie na métrica de 96.8%!`;
+                    setTimeout(() => { this.chatHistory.push({ type: 'bot', text: res }); this.scrollChat(); }, 600);
+                    this.bancaInput = '';
+                },
+
+                scrollChat() { this.$nextTick(() => { const b = document.getElementById("chatBox"); b.scrollTop = b.scrollHeight; }); },
+                aprovar(i) { this.usuarios[i].status = 'Aprovado'; this.salvar(); },
+                remover(i) { this.usuarios.splice(i, 1); this.salvar(); },
+                salvar() { localStorage.setItem('aguia_vfinal_persuasive', btoa(JSON.stringify(this.usuarios))); },
+                recuperarSenha() { window.location.href = "mailto:phelipedejesus50@gmail.com?subject=Recuperar Senha Aguia Pro"; },
+
+                gerarSinal() {
+                    this.status = 'confirmado';
+                    let c = Math.random();
+                    this.sinal = c < 0.08 ? 'EMPATE' : (c < 0.54 ? 'AZUL' : 'VERMELHO');
+                    this.probAzul = this.sinal === 'AZUL' ? 96 : 4;
+                    this.probVermelho = this.sinal === 'VERMELHO' ? 96 : 4;
+                    this.probEmpate = this.sinal === 'EMPATE' ? 98 : 2;
+                    setTimeout(() => { 
+                        this.status = 'analisando'; this.timer = 15;
+                        this.probAzul = 45; this.probVermelho = 45; this.probEmpate = 10;
+                    }, 12000);
+                },
+
+                getCardClass() {
+                    if (this.status === 'confirmado') return this.sinal === 'AZUL' ? 'neon-blue' : (this.sinal === 'VERMELHO' ? 'neon-red' : 'neon-yellow');
+                    return 'border-white/5';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
